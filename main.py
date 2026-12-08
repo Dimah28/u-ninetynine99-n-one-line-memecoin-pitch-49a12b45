@@ -55,6 +55,14 @@ def main():
     # entry's character count, so the gate sees exactly 99 characters.
     with open(out_path, "w", encoding="utf-8", newline="") as f:
         f.write(ENTRY)
+    # Read-back guard: verify the file on disk is exactly the entry
+    # that passed the gate, instead of trusting the write blindly.
+    with open(out_path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != ENTRY:
+        print("verification failed: file on disk differs from entry",
+              file=sys.stderr)
+        return 1
     print("wrote %d characters to %s" % (len(ENTRY), out_path))
     return 0
 
